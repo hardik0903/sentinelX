@@ -1,0 +1,369 @@
+/* client/src/index.css */
+
+/* If you use Tailwind, keep these. Otherwise remove them. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* -------------------------
+   Design tokens
+   ------------------------- */
+:root {
+  --bg-900: #06060a;
+  --panel-900: rgba(12,14,19,0.72);
+  --glass-weak: rgba(255,255,255,0.02);
+  --muted: #9aa7bb;
+  --text-1: #e6f3ff;
+  --accent-cyan: #06b6d4;
+  --accent-violet: #7c3aed;
+  --accent-warm: #f97316;
+  --danger: #ef4444;
+  --card-border: rgba(255,255,255,0.035);
+  --glass-strong: rgba(255,255,255,0.035);
+  --shadow-1: 0 10px 30px rgba(2,6,23,0.6);
+  --glass-blur: 10px;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+  --transition-fast: 160ms cubic-bezier(.2,.9,.3,1);
+}
+
+/* -------------------------
+   Global base
+   ------------------------- */
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,0.035), transparent 12%),
+              radial-gradient(1000px 500px at 90% 90%, rgba(6,182,212,0.025), transparent 12%),
+              linear-gradient(180deg, var(--bg-900) 0%, #0b0b0e 70%);
+  color: var(--text-1);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height: 1.45;
+}
+
+/* Accessibility: reduce animation if requested */
+@media (prefers-reduced-motion: reduce) {
+  :root { --transition-fast: 1ms linear; }
+  * { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+/* -------------------------
+   Aurora floating shapes (subtle, non-intrusive)
+   ------------------------- */
+.aurora-background { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.aurora-background::before,
+.aurora-background::after {
+  content: "";
+  position: absolute;
+  filter: blur(60px);
+  opacity: 0.9;
+  mix-blend-mode: screen;
+}
+.aurora-background::before {
+  width: 840px; height: 840px;
+  background: linear-gradient(135deg, rgba(124,58,237,0.12), rgba(124,58,237,0.06));
+  top: -12%; left: -10%;
+  transform: rotate(16deg);
+  transition: transform var(--transition-fast);
+}
+.aurora-background::after {
+  width: 720px; height: 720px;
+  background: linear-gradient(135deg, rgba(6,182,212,0.08), rgba(6,182,212,0.03));
+  bottom: -10%; right: -8%;
+  transform: rotate(-10deg);
+  transition: transform var(--transition-fast);
+}
+
+/* small motion to give life without being loud */
+@keyframes aurora-drift {
+  0% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(24px) rotate(8deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+.aurora-background::before { animation: aurora-drift 24s ease-in-out infinite; }
+.aurora-background::after  { animation: aurora-drift 30s ease-in-out infinite; }
+
+/* -------------------------
+   Header / Logo / Tagline
+   ------------------------- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--card-border);
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(6px) saturate(1.05);
+}
+
+.header-left { display:flex; align-items:center; gap:14px; }
+
+/* NarrativeX combined logo */
+.logo-gradient { display:flex; flex-direction:column; gap:2px; align-items:flex-start; }
+.logo-row { display:flex; align-items:baseline; gap:6px; }
+.logo-text {
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -0.5px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 6px 26px rgba(6,182,212,0.04);
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+}
+.logo-x {
+  font-weight: 900;
+  font-size: 30px;
+  color: #eafcff;
+  text-shadow: 0 8px 26px rgba(6,182,212,0.08), 0 2px 6px rgba(124,58,237,0.05);
+  transform-origin:center;
+  padding-left:2px;
+}
+
+/* tagline — short and highly visible */
+.header-tagline {
+  color: #9eeaf6;
+  font-weight: 500;
+  opacity: 0.95;
+  font-size: 12px;
+  margin-top: 1px;
+}
+
+/* small hover motion */
+.logo-gradient:hover .logo-text { transform: translateY(-2px); filter: saturate(1.05); }
+.logo-gradient:hover .logo-x { transform: translateY(-3px) scale(1.02); }
+
+/* -------------------------
+   Header right utilities
+   ------------------------- */
+.header-controls {
+  display:flex; align-items:center; gap:10px;
+}
+
+/* search */
+.header-search {
+  display:flex; align-items:center; gap:8px; background:var(--glass-weak); border-radius: 12px; padding:6px 10px;
+  border: 1px solid var(--card-border);
+}
+.header-search input {
+  background: transparent; border: none; outline: none; color: var(--text-1);
+  width: 220px; font-size: 13px;
+}
+@media (max-width: 640px) { .header-search input { display:none; } }
+
+/* live badge */
+.live-badge { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius: 999px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.03); }
+.live-dot { width:10px; height:10px; border-radius:50%; background: #10b981; box-shadow: 0 4px 14px rgba(16,185,129,0.08); }
+
+/* -------------------------
+   Card surfaces & stat cards
+   ------------------------- */
+.card-aurora {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.008));
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-1);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+.card-aurora:hover { transform: translateY(-6px); box-shadow: 0 18px 60px rgba(2,6,23,0.7); }
+
+/* stat card specifics */
+.stat-card { display:flex; gap:14px; align-items:center; min-width:0; }
+.icon-surface {
+  width:56px; height:56px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,255,255,0.03);
+  box-shadow: 0 8px 22px rgba(2,6,23,0.5);
+}
+
+/* stat text */
+.stat-title { color: var(--muted); font-size:13px; }
+.stat-value { font-size:1.6rem; font-weight:800; color: var(--text-1); line-height:1; }
+.stat-desc { color: rgba(226,232,240,0.6); font-size:12px; }
+
+/* small hint line */
+.stat-foot { font-size:12px; color: var(--muted); margin-top:8px; }
+
+/* -------------------------
+   Buttons & actions
+   ------------------------- */
+.btn {
+  display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:12px; font-weight:700; cursor:pointer;
+  border: 1px solid rgba(255,255,255,0.03);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast);
+}
+.btn:active { transform: translateY(1px); }
+
+/* primary gradient */
+.btn-primary {
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
+  color: white; box-shadow: 0 10px 30px rgba(124,58,237,0.12);
+}
+
+/* ghost style */
+.btn-ghost {
+  background: transparent; color: var(--muted); border: 1px solid rgba(255,255,255,0.03);
+}
+
+/* danger / outline */
+.btn-danger {
+  background: rgba(239,68,68,0.14);
+  color: var(--danger);
+  border: 1px solid rgba(239,68,68,0.12);
+}
+
+/* tiny pill */
+.pill {
+  display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px;
+  background: rgba(255,255,255,0.02); color: var(--muted); font-weight:600; font-size:12px;
+  border: 1px solid rgba(255,255,255,0.02);
+}
+
+/* -------------------------
+   Cards content helpers
+   ------------------------- */
+.kpi-row { display:flex; gap:12px; align-items:center; }
+.trending-tags { display:flex; gap:8px; flex-wrap:wrap; }
+
+/* subtle glow bar for charts etc */
+.glow-bar {
+  height:12px; border-radius:999px;
+  background: linear-gradient(90deg, rgba(124,58,237,0.9) 0%, rgba(6,182,212,0.9) 100%);
+  box-shadow: 0 6px 22px rgba(6,182,212,0.06);
+}
+
+/* -------------------------
+   WorldMap / hotspot helpers
+   ------------------------- */
+.map-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+.map-hotspot .dot {
+  width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(180deg, var(--danger), var(--accent-cyan));
+  box-shadow: 0 8px 26px rgba(59,130,246,0.12);
+}
+.map-hotspot .label {
+  margin-top: -28px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(6,6,10,0.82);
+  color: var(--text-1);
+  font-size:12px;
+  white-space: nowrap;
+  transform: translateY(-10px);
+  opacity: 0;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+.map-hotspot:hover .label { transform: translateY(-20px); opacity: 1; }
+
+/* -------------------------
+   Table / list / feed
+   ------------------------- */
+.feed-item {
+  border-radius: 12px; padding:12px; border: 1px solid rgba(255,255,255,0.02);
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+.feed-item:hover { transform: translateY(-4px); border-color: rgba(124,58,237,0.18); box-shadow: 0 10px 30px rgba(2,6,23,0.45); }
+
+/* small meta line */
+.meta { color: var(--muted); font-size:12px; }
+
+/* table */
+.table { width:100%; border-collapse: collapse; }
+.table th, .table td { padding:10px 12px; text-align:left; border-bottom: 1px solid rgba(255,255,255,0.02); font-size:13px; color: var(--text-1); }
+
+/* -------------------------
+   Scrollbar
+   ------------------------- */
+.custom-scroll::-webkit-scrollbar { width:10px; height:10px; }
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(100,200,255,0.18), rgba(124,58,237,0.12));
+  border-radius: 8px;
+}
+
+/* -------------------------
+   Small utilities
+   ------------------------- */
+.text-muted { color: var(--muted); }
+.truncate { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wrap { white-space:normal; word-break:break-word; }
+.center { display:flex; align-items:center; justify-content:center; }
+
+/* -------------------------
+   Responsive tweaks
+   ------------------------- */
+@media (max-width: 1024px) {
+  .logo-text { font-size: 24px; }
+  .logo-x { font-size: 26px; }
+}
+@media (max-width: 640px) {
+  .header { padding:10px; }
+  .logo-text { font-size: 20px; }
+  .logo-x { font-size: 22px; }
+  .card-aurora { padding: 12px; border-radius: 12px; }
+}
+
+/* -------------------------
+   Tiny animation helpers
+   ------------------------- */
+@keyframes float-up {
+  from { transform: translateY(0); opacity: 0.98; }
+  to { transform: translateY(-6px); opacity: 1; }
+}
+.float-up { animation: float-up 420ms ease-out both; }
+
+/* ===== overview cards styling (glass + icons) ===== */
+.card-aurora {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,255,255,0.03);
+  backdrop-filter: blur(6px);
+}
+
+.icon-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow: 0 6px 20px rgba(2,6,23,0.45), inset 0 1px 0 rgba(255,255,255,0.02);
+  filter: saturate(1.05);
+}
+
+/* gradients for different cards */
+.gradient-blue { background: linear-gradient(135deg, rgba(6,182,212,0.12), rgba(59,130,246,0.10)); color: #06b6d4; }
+.gradient-rose { background: linear-gradient(135deg, rgba(239,68,68,0.10), rgba(236,72,153,0.06)); color: #fb7185; }
+.gradient-yellow { background: linear-gradient(135deg, rgba(245,158,11,0.10), rgba(250,204,21,0.06)); color: #f59e0b; }
+.gradient-green { background: linear-gradient(135deg, rgba(34,197,94,0.10), rgba(16,185,129,0.06)); color: #34d399; }
+
+/* truncate helpers used by cards */
+.truncate { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Sparkline container tweak */
+.recharts-wrapper { overflow: visible; }
+
+/* copy button visual tweak */
+button[aria-label="Copy username"] { transition: transform .12s ease; }
+button[aria-label="Copy username"]:active { transform: translateY(1px); }
+
+/* subtle hover for card */
+.card-aurora:hover { transform: translateY(-5px); transition: transform .18s ease, box-shadow .18s ease; box-shadow: 0 18px 45px rgba(2,6,23,0.6); }
+/* index.css (or client/src/index.css) */
+@keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fade-in { animation: fade-in 320ms ease-out both; }
+
+/* aurora background gradient already present in your app; add subtle card backdrop */
+.card-aurora { background: linear-gradient(180deg, rgba(30,18,28,0.55), rgba(16,10,14,0.45)); border: 1px solid rgba(120,80,100,0.08); }
